@@ -30,6 +30,14 @@ if [ ! -d "$SRC_DIR/kernel" ]; then
     exit 1
 fi
 
+# KernelSU-Next legacy assumes strscpy_pad exists on >= 4.14.222, but this
+# 4.19 Android tree does not have it. Fall back to the strscpy + memset path.
+COMPAT_H="$SRC_DIR/kernel/compat/kernel_compat.h"
+if [ -f "$COMPAT_H" ] && ! grep -q 'strscpy_pad' "$ROOT_DIR/include/linux/string.h" 2>/dev/null; then
+    sed -i 's/#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 222)/#if 0 \/* strscpy_pad missing in this kernel *\//' "$COMPAT_H"
+    echo "[*] Patched strscpy_pad fallback in kernel_compat.h"
+fi
+
 rm -rf "$DEST_LINK"
 ln -s "../$NAME/kernel" "$DEST_LINK"
 echo "[+] drivers/kernelsu -> ../$NAME/kernel"

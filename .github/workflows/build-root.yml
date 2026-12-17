@@ -1,30 +1,18 @@
-name: Build kernel with updated root driver
+name: Build kernel (KernelSU-Next legacy)
 
 on:
   workflow_dispatch:
-    inputs:
-      variant:
-        description: 'Root driver (rksu or ksun)'
-        required: true
-        default: 'rksu'
-        type: choice
-        options:
-          - rksu
-          - ksun
   push:
     branches:
-      - root-rksu
       - root-ksun
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    env:
-      KSU_VARIANT: ${{ github.event.inputs.variant || (github.ref_name == 'root-ksun' && 'ksun' || 'rksu') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,16 +33,33 @@ jobs:
             echo "LD_LIBRARY_PATH=$HOME/libcompat" >> "$GITHUB_ENV"
           fi
 
-      - name: Fetch root driver
-        run: bash scripts/root/setup_root.sh "$KSU_VARIANT"
+      - name: Fetch KernelSU-Next driver
+        run: bash scripts/root/setup_ksun.sh
 
       - name: Build kernel
-        run: bash build_kernel.sh
+        run: |
+          set -o pipefail
+          bash build_kernel.sh 2>&1 | tee build.log
+
+      - name: Publish failure log
+        if: failure()
+        run: |
+          tail -c 60000 build.log > /tmp/build-fail.log 2>/dev/null || true
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin ci-logs
+          git checkout -qf -B ci-logs FETCH_HEAD
+          mkdir -p ci-logs
+          cp /tmp/build-fail.log ci-logs/build-ksun.log
+          git add ci-logs/build-ksun.log
+          git commit -q -m "ci: save failure log" || true
+          git push -q origin ci-logs
 
       - name: Upload kernel image
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Image-${{ env.KSU_VARIANT }}
+          name: Image-ksun
           if-no-files-found: error
           path: |
             arch/arm64/boot/Image

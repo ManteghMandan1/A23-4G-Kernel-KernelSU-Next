@@ -4,9 +4,9 @@ set -euo pipefail
 export ARCH=arm64
 mkdir -p out
 
-# The root driver source is not stored in this repo. Fetch it before building.
+# KernelSU-Next driver source is fetched, not stored in this repo.
 if [ ! -e drivers/kernelsu ]; then
-    bash scripts/root/setup_root.sh "${KSU_VARIANT:-ksun}"
+    bash scripts/root/setup_ksun.sh
 fi
 
 JOBS="$(nproc 2>/dev/null || echo 4)"

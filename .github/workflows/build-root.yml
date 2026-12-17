@@ -22,7 +22,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev cpio
+          sudo apt-get install -y bc bison flex libssl-dev cpio zip
 
       - name: Prepare prebuilt clang compatibility
         run: |
@@ -55,6 +55,52 @@ jobs:
           git commit -q -m "ci: save failure log" || true
           git push -q origin ci-logs
 
+      - name: Package flashable zip (AnyKernel3)
+        if: success()
+        run: |
+          git clone --depth 1 https://github.com/osm0sis/AnyKernel3.git ak3
+          rm -rf ak3/.git
+          cp arch/arm64/boot/Image ak3/Image
+          rm -f ak3/Image.gz ak3/zImage
+          cat > ak3/anykernel.sh <<'EOF'
+### AnyKernel3 Ramdisk Mod Script
+## Galaxy A23 4G (SM-A235F) - kernel 4.19.157 with KernelSU-Next
+
+properties() { '
+kernel.string=Kernel 4.19.157 + KernelSU-Next (legacy) for Galaxy A23 4G
+do.devicecheck=1
+do.modules=0
+do.systemless=1
+do.cleanup=1
+do.cleanuponabort=0
+device.name1=a23
+device.name2=a23nsxx
+device.name3=
+device.name4=
+device.name5=
+supported.versions=
+supported.patchlevels=
+supported.vendorpatchlevels=
+'; } # end properties
+
+boot_attributes() {
+set_perm_recursive 0 0 755 644 $RAMDISK/*;
+set_perm_recursive 0 0 750 750 $RAMDISK/init* $RAMDISK/sbin;
+} # end attributes
+
+BLOCK=boot;
+IS_SLOT_DEVICE=0;
+RAMDISK_COMPRESSION=auto;
+PATCH_VBMETA_FLAG=auto;
+
+. tools/ak3-core.sh;
+
+dump_boot;
+write_boot;
+EOF
+          (cd ak3 && zip -r9 ../KernelSU-Next-A23-4G-4.19.157.zip . -x ".*" -x "README.md")
+          ls -l KernelSU-Next-A23-4G-4.19.157.zip
+
       - name: Upload kernel image
         if: success()
         uses: actions/upload-artifact@v4
@@ -65,3 +111,26 @@ jobs:
             arch/arm64/boot/Image
             out/System.map
             out/.config
+
+      - name: Upload flashable zip
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyKernel3-KernelSU-Next-A23-4G
+          if-no-files-found: error
+          path: KernelSU-Next-A23-4G-4.19.157.zip
+
+      - name: Publish release
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ksun-a23-4.19.157
+          name: Kernel 4.19.157 + KernelSU-Next legacy (A23 4G)
+          body: |
+            Kernel 4.19.157-physwizz for Galaxy A23 4G (SM-A235F, a23 / a23nsxx)
+            with KernelSU-Next legacy (manual hooks, driver 33327, tag v3.4.0-legacy).
+
+            Flash KernelSU-Next-A23-4G-4.19.157.zip in TWRP (boot partition).
+            Install the matching KernelSU-Next Manager APK separately.
+          files: |
+            KernelSU-Next-A23-4G-4.19.157.zip

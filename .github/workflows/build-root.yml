@@ -62,42 +62,7 @@ jobs:
           rm -rf ak3/.git
           cp arch/arm64/boot/Image ak3/Image
           rm -f ak3/Image.gz ak3/zImage
-          cat > ak3/anykernel.sh <<'EOF'
-### AnyKernel3 Ramdisk Mod Script
-## Galaxy A23 4G (SM-A235F) - kernel 4.19.157 with KernelSU-Next
-
-properties() { '
-kernel.string=Kernel 4.19.157 + KernelSU-Next (legacy) for Galaxy A23 4G
-do.devicecheck=1
-do.modules=0
-do.systemless=1
-do.cleanup=1
-do.cleanuponabort=0
-device.name1=a23
-device.name2=a23nsxx
-device.name3=
-device.name4=
-device.name5=
-supported.versions=
-supported.patchlevels=
-supported.vendorpatchlevels=
-'; } # end properties
-
-boot_attributes() {
-set_perm_recursive 0 0 755 644 $RAMDISK/*;
-set_perm_recursive 0 0 750 750 $RAMDISK/init* $RAMDISK/sbin;
-} # end attributes
-
-BLOCK=boot;
-IS_SLOT_DEVICE=0;
-RAMDISK_COMPRESSION=auto;
-PATCH_VBMETA_FLAG=auto;
-
-. tools/ak3-core.sh;
-
-dump_boot;
-write_boot;
-EOF
+          echo 'IyMjIEFueUtlcm5lbDMgUmFtZGlzayBNb2QgU2NyaXB0CiMjIEdhbGF4eSBBMjMgNEcgKFNNLUEyMzVGKSAtIGtlcm5lbCA0LjE5LjE1NyB3aXRoIEtlcm5lbFNVLU5leHQKCnByb3BlcnRpZXMoKSB7ICcKa2VybmVsLnN0cmluZz1LZXJuZWwgNC4xOS4xNTcgKyBLZXJuZWxTVS1OZXh0IChsZWdhY3kpIGZvciBHYWxheHkgQTIzIDRHCmRvLmRldmljZWNoZWNrPTEKZG8ubW9kdWxlcz0wCmRvLnN5c3RlbWxlc3M9MQpkby5jbGVhbnVwPTEKZG8uY2xlYW51cG9uYWJvcnQ9MApkZXZpY2UubmFtZTE9YTIzCmRldmljZS5uYW1lMj1hMjNuc3h4CmRldmljZS5uYW1lMz0KZGV2aWNlLm5hbWU0PQpkZXZpY2UubmFtZTU9CnN1cHBvcnRlZC52ZXJzaW9ucz0Kc3VwcG9ydGVkLnBhdGNobGV2ZWxzPQpzdXBwb3J0ZWQudmVuZG9ycGF0Y2hsZXZlbHM9Cic7IH0gIyBlbmQgcHJvcGVydGllcwoKYm9vdF9hdHRyaWJ1dGVzKCkgewpzZXRfcGVybV9yZWN1cnNpdmUgMCAwIDc1NSA2NDQgJFJBTURJU0svKjsKc2V0X3Blcm1fcmVjdXJzaXZlIDAgMCA3NTAgNzUwICRSQU1ESVNLL2luaXQqICRSQU1ESVNLL3NiaW47Cn0gIyBlbmQgYXR0cmlidXRlcwoKQkxPQ0s9Ym9vdDsKSVNfU0xPVF9ERVZJQ0U9MDsKUkFNRElTS19DT01QUkVTU0lPTj1hdXRvOwpQQVRDSF9WQk1FVEFfRkxBRz1hdXRvOwoKLiB0b29scy9hazMtY29yZS5zaDsKCmR1bXBfYm9vdDsKd3JpdGVfYm9vdDsK' | base64 -d > ak3/anykernel.sh
           (cd ak3 && zip -r9 ../KernelSU-Next-A23-4G-4.19.157.zip . -x ".*" -x "README.md")
           ls -l KernelSU-Next-A23-4G-4.19.157.zip
 

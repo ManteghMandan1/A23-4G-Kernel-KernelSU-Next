@@ -1,0 +1,62 @@
+name: Build kernel with updated root driver
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Root driver (rksu or ksun)'
+        required: true
+        default: 'rksu'
+        type: choice
+        options:
+          - rksu
+          - ksun
+  push:
+    branches:
+      - root-rksu
+      - root-ksun
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      KSU_VARIANT: ${{ github.event.inputs.variant || (github.ref_name == 'root-ksun' && 'ksun' || 'rksu') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev cpio
+
+      - name: Prepare prebuilt clang compatibility
+        run: |
+          if ldd toolchain/llvm-arm-toolchain-ship/10.0/bin/clang | grep -q 'not found'; then
+            TINFO=$(ldconfig -p | awk '/libtinfo\.so\.6/ {print $NF; exit}')
+            mkdir -p "$HOME/libcompat"
+            if [ -n "$TINFO" ]; then ln -sf "$TINFO" "$HOME/libcompat/libtinfo.so.5"; fi
+            echo "LD_LIBRARY_PATH=$HOME/libcompat" >> "$GITHUB_ENV"
+          fi
+
+      - name: Fetch root driver
+        run: bash scripts/root/setup_root.sh "$KSU_VARIANT"
+
+      - name: Build kernel
+        run: bash build_kernel.sh
+
+      - name: Upload kernel image
+        uses: actions/upload-artifact@v4
+        with:
+          name: Image-${{ env.KSU_VARIANT }}
+          if-no-files-found: error
+          path: |
+            arch/arm64/boot/Image
+            out/System.map
+            out/.config

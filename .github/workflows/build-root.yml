@@ -1,4 +1,4 @@
-name: Build kernel (Mantegh-Mandan + SUSFS)
+name: Build kernel (Mantegh-Mandan + KernelSU-Next + SUSFS)
 
 on:
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
       - name: Clone AnyKernel3
         run: git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
 
-      - name: Build kernel (root / ReSukiSU + SUSFS)
+      - name: Build kernel (root / KernelSU-Next + SUSFS)
         run: |
           set -o pipefail
           python3 build.py --root \
@@ -72,7 +72,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Mantegh-Mandan-A23-4G-4.19.325
+          name: Mantegh-Mandan-A23-4G-4.19.325-KernelSU-Next
           if-no-files-found: error
           path: |
             dist/Mantegh-Mandan-A23-4G-4.19.325.zip
@@ -85,22 +85,43 @@ jobs:
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: Mantegh-Mandan-a23-4.19.325
-          name: Mantegh-Mandan Kernel 4.19.325 + SUSFS (A23 4G)
+          tag_name: Mantegh-Mandan-a23-4.19.325-KernelSU-Next
+          name: Mantegh-Mandan Kernel 4.19.325 - KernelSU-Next + SUSFS (A23 4G)
           body: |
-            Mantegh-Mandan kernel 4.19.325 for Galaxy A23 4G (SM-A235F/M/N, a23 / a23nsxx / a23n / a23ub / a23xq)
-            based on the blxyzY/android_kernel_samsung_sm6225 source, with ReSukiSU v4.1.3 and SUSFS inline hooks restored.
+            ## Mantegh-Mandan Kernel for Galaxy A23 4G (SM-A235F/M/N)
 
-            Supports Android 12, 13, 14, 15, 16 and 17.
+            Based on [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225) master (all upstream fixes included).
+            Kernel name shown in Android settings: `4.19.325-cip137-st21-Mantegh-Mandan`.
 
-            Files:
-            - Mantegh-Mandan-A23-4G-4.19.325.zip - AnyKernel3 flashable zip for TWRP (boot partition, keeps existing ramdisk)
-            - boot.img - standalone boot image (optional, for flashing via TWRP Install Image)
-            - dtbo.img - patched DTBO image (optional, only if you want the charging/thermal DTBO changes)
-            - SHA256SUMS.txt - checksums
+            ### Root and hiding
+            - **KernelSU-Next** latest legacy driver (`v3.4.2` source line, version `33327`, UAPI 5) built with manual hooks - no kprobes.
+            - Works with the official **KernelSU-Next Manager v3.4.2 (33355)**.
+            - **SUSFS v2.1.0 (NON-GKI)** built in and enabled: sus_path, sus_mount, sus_kstat, spoof_uname, hide KSU/SUSFS symbols, spoof cmdline, open_redirect, sus_map, AVC log spoofing.
+            - SELinux hardenings and timing side-channel fixes from blxyzY master.
 
-            Install the matching ReSukiSU (BakaSU) Manager APK separately.
-            See README.md for backup, flash and rollback steps.
+            ### Device and performance
+            - Galaxy A23 4G: SM-A235F, SM-A235M, SM-A235N (a23, a23nsxx, a23n, a23ub, a23xq).
+            - Android 12, 13, 14, 15, 16 and 17.
+            - 300Hz NO_HZ_IDLE battery-balanced profile, 90Hz GPU rendering boost, Adreno 610 stable 1114.8MHz cap, TCP BBR.
+            - 25W direct step charging and thermal/charging limits tuning from blxyzY master.
+            - Genuine 5-entry SM-A235F patched DTBO (25W charging + thermal), AVB signed boot and dtbo images.
+
+            ### Files
+            - `Mantegh-Mandan-A23-4G-4.19.325.zip` - AnyKernel3 flashable zip for TWRP. Keeps your ramdisk and writes only the boot partition.
+            - `boot.img` - standalone boot image (optional; same kernel).
+            - `dtbo.img` - patched DTBO image (optional; for charging/thermal changes, back up stock DTBO first).
+            - `SHA256SUMS.txt` - SHA-256 checksums.
+
+            ### How to flash
+            1. Back up **Boot** (and **DTBO** if you flash `dtbo.img`) in TWRP first.
+            2. Flash `Mantegh-Mandan-A23-4G-4.19.325.zip` in TWRP and reboot.
+            3. Install the official KernelSU-Next Manager v3.4.2 APK: https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2
+               (`KernelSU_Next_v3.4.2_33355-release.apk`).
+            4. Open the Manager. It should show **Working**, kernel version `33327-5`, and SuSFS `v2.1.0 (NON-GKI)`.
+
+            > The previous ReSukiSU manager is not needed with this build. Do not flash the old KernelSU-Next legacy release `ksun-a23-4.19.325`; it did not include SUSFS.
+
+            Full guide, backup and rollback steps are in README.md.
           files: |
             dist/Mantegh-Mandan-A23-4G-4.19.325.zip
             dist/boot.img

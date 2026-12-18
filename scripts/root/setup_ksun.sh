@@ -10,8 +10,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 NAME="KernelSU-Next"
 REPO="KernelSU-Next/KernelSU-Next"
-# legacy branch, 2026-11-09
-COMMIT="e5f5ec998de88b9fc43c62cff8f7ae12d3f4800a"
+# legacy branch, 2026-10-15
+# Kernel UAPI 5, same as the official KernelSU-Next Manager v3.4.2 (33355-5).
+COMMIT="465490a26667ba4cf00b3be975a7e28e53978829"
 SRC_DIR="$ROOT_DIR/$NAME"
 DEST_LINK="$ROOT_DIR/drivers/kernelsu"
 DEFCONFIG="$ROOT_DIR/arch/arm64/configs/vendor/a23_eur_open_defconfig"

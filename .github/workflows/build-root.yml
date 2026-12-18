@@ -79,9 +79,12 @@ jobs:
           name: Kernel 4.19.157 + KernelSU-Next legacy (A23 4G)
           body: |
             Kernel 4.19.157-physwizz for Galaxy A23 4G (SM-A235F, a23 / a23nsxx)
-            with KernelSU-Next legacy (manual hooks, driver 33327, tag v3.4.0-legacy).
+            with KernelSU-Next legacy (manual hooks, driver UAPI 5, compatible with KernelSU-Next Manager v3.4.2).
+
+            Works on One UI 6 (Android 14) only.
 
             Flash KernelSU-Next-A23-4G-4.19.157.zip in TWRP (boot partition).
-            Install the matching KernelSU-Next Manager APK separately.
+            Install KernelSU-Next Manager v3.4.2 separately.
+            See README.md for backup, flash and rollback steps.
           files: |
             KernelSU-Next-A23-4G-4.19.157.zip

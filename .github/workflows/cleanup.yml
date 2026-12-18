@@ -1,0 +1,42 @@
+name: Cleanup after build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cleanup and push
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          # Use the real kernel release string in README
+          p = Path('README.md'); s = p.read_text()
+          s = s.replace('`4.19.325-KernelSU-Next`', '`4.19.325-cip137-st21-KernelSU-Next`')
+          p.write_text(s)
+
+          # Remove the temporary failure-log step from the build workflow
+          p = Path('.github/workflows/build-root.yml'); s = p.read_text()
+          start = s.index('      - name: Save build log on failure')
+          end = s.index('      - name: Create checksums')
+          p.write_text(s[:start] + s[end:])
+          print('cleanup edits applied')
+          PY
+          git rm -q .github/workflows/cleanup.yml
+          git config user.name "ManteghMandan1"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "docs: use exact kernel release string and drop debug log step"
+          git push origin HEAD:main
+          git push origin :refs/heads/ci-log

@@ -1,6 +1,8 @@
-# A23 4G Kernel (KernelSU-Next)
+# Mantegh-Mandan Kernel (A23 4G)
 
-Custom kernel for the **Samsung Galaxy A23 4G (SM-A235F/M/N, codenames `a23`, `a23nsxx`, `a23n`, `a23ub`, `a23xq`)** based on Linux **4.19.325** from [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225), with **KernelSU-Next legacy** (manual hook mode).
+Custom kernel for the **Samsung Galaxy A23 4G (SM-A235F/M/N, codenames `a23`, `a23nsxx`, `a23n`, `a23ub`, `a23xq`)** based on Linux **4.19.325** from [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225), with **ReSukiSU v4.1.3** and **SUSFS** inline hooks (the original root driver of this kernel source).
+
+The kernel name in Android settings is **`4.19.325-cip137-st21-Mantegh-Mandan`**.
 
 Flashable zip for TWRP / custom recovery on devices with an unlocked bootloader.
 
@@ -12,10 +14,12 @@ Flashable zip for TWRP / custom recovery on devices with an unlocked bootloader.
 | Android | **Android 12, 13, 14, 15, 16 and 17** |
 | Bootloader | Must be unlocked |
 | Recovery | TWRP or another custom recovery to flash the zip |
-| Kernel | 4.19.325 + KernelSU-Next |
-| Root | KernelSU-Next legacy, manual hooks, driver UAPI 5 |
+| Kernel | 4.19.325-cip137-st21-Mantegh-Mandan |
+| Root | ReSukiSU v4.1.3 + SUSFS inline hook (driver UAPI 2) |
 
-> This kernel uses the blxyzY sm6225 source that boots Android 12 through Android 17. It has the same KernelSU-Next legacy root method as the previous build.
+> This is the original root driver of the blxyzY sm6225 kernel, restored so SUSFS works again.
+
+> KernelSU-Next legacy does not include SUSFS, and its newest driver is not compatible with this kernel's SUSFS code. For this reason the SUSFS build uses the ReSukiSU driver that came with the kernel.
 
 > Flash at your own risk. Unlocking the bootloader trips Knox and some Samsung apps stop working. Always keep a backup of your stock `boot` partition (and `dtbo` if you flash `dtbo.img`).
 
@@ -23,12 +27,12 @@ Flashable zip for TWRP / custom recovery on devices with an unlocked bootloader.
 
 | File | Link |
 |:--|:--|
-| Flashable kernel zip (TWRP) | [KernelSU-Next-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/ksun-a23-4.19.325/KernelSU-Next-A23-4G-4.19.325.zip) |
-| Standalone boot image (optional) | [boot.img](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/ksun-a23-4.19.325/boot.img) |
-| Patched DTBO (optional) | [dtbo.img](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/ksun-a23-4.19.325/dtbo.img) |
-| Checksums | [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/ksun-a23-4.19.325/SHA256SUMS.txt) |
-| Release page | [ksun-a23-4.19.325](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/tag/ksun-a23-4.19.325) |
-| Manager APK | [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk) |
+| Flashable kernel zip (TWRP) | [Mantegh-Mandan-A23-4G-4.19.325.zip](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325/Mantegh-Mandan-A23-4G-4.19.325.zip) |
+| Standalone boot image (optional) | [boot.img](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325/boot.img) |
+| Patched DTBO (optional) | [dtbo.img](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325/dtbo.img) |
+| Checksums | [SHA256SUMS.txt](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/download/Mantegh-Mandan-a23-4.19.325/SHA256SUMS.txt) |
+| Release page | [Mantegh-Mandan-a23-4.19.325](https://github.com/ManteghMandan1/A23-4G-Kernel-KernelSU-Next/releases/tag/Mantegh-Mandan-a23-4.19.325) |
+| Manager APK (arm64) | [ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk](https://github.com/Baka-SU/BakaSU/releases/download/v4.2.0-rc3/ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk) |
 
 The zip is built with [AnyKernel3](https://github.com/osm0sis/AnyKernel3). It keeps your existing ramdisk and device tree and writes **only** the `boot` partition. It checks the device name before flashing.
 
@@ -38,7 +42,7 @@ The zip is built with [AnyKernel3](https://github.com/osm0sis/AnyKernel3). It ke
 
 Do this once, **before** flashing any kernel.
 
-1. Copy `KernelSU-Next-A23-4G-4.19.325.zip` to the phone's internal storage or SD card.
+1. Copy `Mantegh-Mandan-A23-4G-4.19.325.zip` to the phone's internal storage or SD card.
 2. Reboot to TWRP (Power + Volume Up, or from a running system with `adb reboot recovery`).
 3. Go to **Backup**, select **Boot** (and **DTBO** if you plan to flash `dtbo.img`), and swipe to back up.
 4. Copy the backup folder (`/sdcard/TWRP/BACKUPS/...`) to a PC or cloud storage.
@@ -53,7 +57,7 @@ adb pull /sdcard/boot-stock.img
 ## Step 2 - Flash the zip in TWRP
 
 1. Reboot to TWRP.
-2. Tap **Install**, select `KernelSU-Next-A23-4G-4.19.325.zip`, then swipe to confirm.
+2. Tap **Install**, select `Mantegh-Mandan-A23-4G-4.19.325.zip`, then swipe to confirm.
 3. Read the output. If the device check fails, stop and do not continue.
 4. Tap **Reboot System**. The first boot can take a few minutes.
 
@@ -61,27 +65,27 @@ No data wipe is needed. The zip only replaces the kernel inside the `boot` parti
 
 Optional: to flash the standalone images instead, use **Install** > **Install Image**, select `boot.img` (and `dtbo.img` if you want), and pick the matching partition.
 
-## Step 3 - Install the KernelSU-Next Manager
+## Step 3 - Install the Manager
 
-1. Download the official **KernelSU-Next Manager v3.4.2** APK:
-   [KernelSU_Next_v3.4.2_33355-release.apk](https://github.com/KernelSU-Next/KernelSU-Next/releases/download/v3.4.2/KernelSU_Next_v3.4.2_33355-release.apk)
-   (release page: [v3.4.2](https://github.com/KernelSU-Next/KernelSU-Next/releases/tag/v3.4.2)).
+1. Download the **ReSukiSU (BakaSU) Manager v4.2.0-rc3** APK for arm64:
+   [ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk](https://github.com/Baka-SU/BakaSU/releases/download/v4.2.0-rc3/ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk)
+   (release page: [v4.2.0-rc3](https://github.com/Baka-SU/BakaSU/releases/tag/v4.2.0-rc3)).
 2. Verify the file before installing:
 
    ```text
-   SHA-256: 774a5511f7034a4930e881114e202319cbdc34c5aaaa5c7c6b6d2902364e4c58
-   Size:    16,682,167 bytes
+   SHA-256: 25657bc449439687608fffa04b4b586de90fc405e3dc6217bd997fc71ba0a0a1
+   Size:    9,379,362 bytes
    ```
 
 3. Install the APK and open it.
 
    ```sh
-   adb install -r KernelSU_Next_v3.4.2_33355-release.apk
+   adb install -r ReSukiSU_v4.2.0-rc3_35171-arm64-v8a-release.apk
    ```
 
-4. The home screen should show **Working** with the kernel version `4.19.325-cip137-st21-KernelSU-Next` and manual hooks. Driver UAPI is 5, the same as Manager v3.4.2 (33355-5), so no version warning should appear.
+4. The home screen should show **Working** with kernel version `4.19.325-cip137-st21-Mantegh-Mandan`.
 
-Use the non-spoofed APK (`KernelSU_Next_v3.4.2_33355-release.apk`). The `-spoofed` variant is only for hiding the package name.
+The kernel enables multi-manager support (`CONFIG_KSU_MULTI_MANAGER_SUPPORT=y`), so managers such as KernelSU, KOWSU, MKSU, RKSU and SukiSU Ultra can also connect to this kernel. A KernelSU-Next Manager will not work because this driver uses the ReSukiSU UAPI (2), not the KernelSU-Next UAPI (5).
 
 ## Root check
 
@@ -92,6 +96,16 @@ adb shell su -c id
 ```
 
 It should return `uid=0(root)`.
+
+## SUSFS check
+
+Open the Manager's SUSFS page, or run:
+
+```sh
+adb shell su -c ksu_susfs show version
+```
+
+It should print the SUSFS version and the enabled features (sus_path, sus_mount, sus_kstat, spoof_uname, hide symbols, spoof cmdline, open_redirect, sus_map).
 
 ## Rollback
 
@@ -111,15 +125,14 @@ Do not relock the bootloader.
 ## Troubleshooting
 
 - **Phone does not boot:** restore the `Boot` backup from Step 1. If you flashed `dtbo.img`, also restore the `DTBO` backup.
-- **Manager shows Unsupported / Not integrated:** install Manager v3.4.2, reboot once, then open the Manager again.
-- **Manager shows a version warning:** make sure you use Manager v3.4.2 (UAPI 5), not an older or newer manager build.
+- **Manager shows Not installed / Unsupported:** install a ReSukiSU-compatible manager (ReSukiSU/BakaSU, KOWSU, RKSU, MKSU or SukiSU). A KernelSU-Next Manager is not compatible with this driver.
 - **Zip refuses to flash:** the device check failed. The zip is only for `a23`, `a23nsxx`, `a23n`, `a23ub` or `a23xq` (SM-A235F/M/N).
 
 ## Build from source
 
-Builds run on GitHub Actions. The workflow downloads the Neutron Clang 26052026 toolchain, fetches the KernelSU-Next legacy driver, builds the kernel, packs the AnyKernel3 zip, `boot.img` and `dtbo.img`, uploads artifacts and updates the release.
+Builds run on GitHub Actions. The workflow downloads the Neutron Clang 26052026 toolchain, builds the kernel, packs the AnyKernel3 zip, `boot.img` and `dtbo.img`, uploads artifacts and updates the release.
 
-- Open **Actions** > **Build kernel (KernelSU-Next legacy)** > **Run workflow** on `main`.
+- Open **Actions** > **Build kernel (Mantegh-Mandan + SUSFS)** > **Run workflow** on `main`.
 - A push to `main` that changes kernel files also starts a build.
 
 Local build:
@@ -129,7 +142,6 @@ sudo apt-get install -y bc bison build-essential ccache cpio flex \
   libelf-dev libssl-dev python3 wget zstd zip xz-utils \
   gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
-bash scripts/root/setup_ksun.sh
 python3 build.py --root --pack-boot --pack-dtbo --ak3 --clean
 ```
 
@@ -137,20 +149,19 @@ python3 build.py --root --pack-boot --pack-dtbo --ak3 --clean
 
 ## Changes from the source kernel
 
-- Kernel source replaced with [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225) `master` (Linux 4.19.325), which boots Android 12 to 17.
-- ReSukiSU/SUSFS driver removed. `drivers/kernelsu` now points to **KernelSU-Next legacy** (manual hook mode, pinned to commit `465490a2`, UAPI 5, compatible with Manager v3.4.2).
-- Manual hook call sites added for KernelSU-Next in `fs/exec.c`, `fs/open.c`, `fs/stat.c`, `fs/read_write.c`, `kernel/reboot.c` and `drivers/input/input.c`.
-- `path_umount` backport added to `fs/namespace.c` and `fs/internal.h` for KernelSU-Next.
-- `CONFIG_KSU=y` and `CONFIG_KSU_MANUAL_HOOK=y` in `arch/arm64/configs/a23_eur_open_defconfig`; SUSFS options removed from the root config fragment.
-- `scripts/root/setup_ksun.sh` fetches the KernelSU-Next driver at build time and applies a small compatibility fallback when `strscpy_pad` is missing.
-- The performance, battery and charging changes of the source kernel are unchanged.
+- Kernel source: [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225) `master` (Linux 4.19.325), which boots Android 12 to 17.
+- Root driver restored to **ReSukiSU v4.1.3** with **SUSFS inline hook** (`drivers/kernelsu` from the source kernel), config from `arch/arm64/configs/fragments/root.config`.
+- `CONFIG_LOCALVERSION="-Mantegh-Mandan"` in `arch/arm64/configs/a23_eur_open_defconfig` and in `build.py`.
+- `build.py` renamed to Mantegh-Mandan outputs (`Mantegh-Mandan-A23-4G-4.19.325.zip`, `Mantegh-Mandan Kernel for Galaxy A23 4G (SM-A235F) - 4.19.325`).
+- No other functional changes to the kernel source.
 
 ## Credits
 
 - Kernel source: [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225)
-- Root driver: [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next) (legacy branch)
+- Root driver: [BakaSU (ReSukiSU)](https://github.com/Baka-SU/BakaSU)
+- SUSFS: [simonpunk/susfs4ksu](https://gitlab.com/simonpunk/susfs4ksu)
 - Flashable zip: [osm0sis/AnyKernel3](https://github.com/osm0sis/AnyKernel3)
 
 ## License
 
-The kernel source is licensed under GPL-2.0 (`COPYING`). KernelSU-Next is licensed under GPL-2.0.
+The kernel source is licensed under GPL-2.0 (`COPYING`). ReSukiSU is licensed under GPL-2.0. SUSFS is licensed under GPL-2.0.

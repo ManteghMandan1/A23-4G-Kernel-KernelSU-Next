@@ -1,4 +1,4 @@
-name: Build kernel (KernelSU-Next legacy)
+name: Build kernel (Mantegh-Mandan + SUSFS)
 
 on:
   workflow_dispatch:
@@ -11,7 +11,6 @@ on:
       - 'arch/**'
       - 'drivers/**'
       - 'build.py'
-      - 'build_kernel.sh'
 
 permissions:
   contents: write
@@ -52,10 +51,7 @@ jobs:
       - name: Clone AnyKernel3
         run: git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
 
-      - name: Fetch KernelSU-Next legacy driver
-        run: bash scripts/root/setup_ksun.sh
-
-      - name: Build kernel (root / KernelSU-Next)
+      - name: Build kernel (root / ReSukiSU + SUSFS)
         run: |
           set -o pipefail
           python3 build.py --root \
@@ -69,17 +65,17 @@ jobs:
         if: success()
         run: |
           cd dist
-          sha256sum KernelSU-Next-A23-4G-4.19.325.zip boot.img dtbo.img > SHA256SUMS.txt
+          sha256sum Mantegh-Mandan-A23-4G-4.19.325.zip boot.img dtbo.img > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: KernelSU-Next-A23-4G-4.19.325
+          name: Mantegh-Mandan-A23-4G-4.19.325
           if-no-files-found: error
           path: |
-            dist/KernelSU-Next-A23-4G-4.19.325.zip
+            dist/Mantegh-Mandan-A23-4G-4.19.325.zip
             dist/boot.img
             dist/dtbo.img
             dist/SHA256SUMS.txt
@@ -89,25 +85,24 @@ jobs:
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ksun-a23-4.19.325
-          name: Kernel 4.19.325 + KernelSU-Next legacy (A23 4G)
+          tag_name: Mantegh-Mandan-a23-4.19.325
+          name: Mantegh-Mandan Kernel 4.19.325 + SUSFS (A23 4G)
           body: |
-            Kernel 4.19.325 for Galaxy A23 4G (SM-A235F/M/N, a23 / a23nsxx / a23n / a23ub / a23xq)
-            based on the blxyzY/android_kernel_samsung_sm6225 source, with KernelSU-Next legacy
-            (manual hooks, driver UAPI 5, compatible with KernelSU-Next Manager v3.4.2).
+            Mantegh-Mandan kernel 4.19.325 for Galaxy A23 4G (SM-A235F/M/N, a23 / a23nsxx / a23n / a23ub / a23xq)
+            based on the blxyzY/android_kernel_samsung_sm6225 source, with ReSukiSU v4.1.3 and SUSFS inline hooks restored.
 
             Supports Android 12, 13, 14, 15, 16 and 17.
 
             Files:
-            - KernelSU-Next-A23-4G-4.19.325.zip - AnyKernel3 flashable zip for TWRP (boot partition, keeps existing ramdisk)
+            - Mantegh-Mandan-A23-4G-4.19.325.zip - AnyKernel3 flashable zip for TWRP (boot partition, keeps existing ramdisk)
             - boot.img - standalone boot image (optional, for flashing via TWRP Install Image)
             - dtbo.img - patched DTBO image (optional, only if you want the charging/thermal DTBO changes)
             - SHA256SUMS.txt - checksums
 
-            Install KernelSU-Next Manager v3.4.2 separately.
+            Install the matching ReSukiSU (BakaSU) Manager APK separately.
             See README.md for backup, flash and rollback steps.
           files: |
-            dist/KernelSU-Next-A23-4G-4.19.325.zip
+            dist/Mantegh-Mandan-A23-4G-4.19.325.zip
             dist/boot.img
             dist/dtbo.img
             dist/SHA256SUMS.txt

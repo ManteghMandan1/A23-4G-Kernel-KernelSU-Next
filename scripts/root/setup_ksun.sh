@@ -2,7 +2,7 @@
 # Fetch the KernelSU-Next legacy driver (manual hook mode, supports 4.19)
 # and link it into drivers/kernelsu.
 #
-# The kernel tree already has the manual-hook calls (fs/exec.c, fs/open.c,
+# The kernel tree already has the manual-hook call sites (fs/exec.c, fs/open.c,
 # fs/stat.c, fs/read_write.c, kernel/reboot.c, drivers/input/input.c) and the
 # Kconfig/Makefile entries for drivers/kernelsu.
 set -euo pipefail
@@ -15,7 +15,7 @@ REPO="KernelSU-Next/KernelSU-Next"
 COMMIT="465490a26667ba4cf00b3be975a7e28e53978829"
 SRC_DIR="$ROOT_DIR/$NAME"
 DEST_LINK="$ROOT_DIR/drivers/kernelsu"
-DEFCONFIG="$ROOT_DIR/arch/arm64/configs/vendor/a23_eur_open_defconfig"
+DEFCONFIG="$ROOT_DIR/arch/arm64/configs/a23_eur_open_defconfig"
 
 if [ ! -d "$SRC_DIR/.git" ]; then
     echo "[*] Fetching $REPO @ $COMMIT"
@@ -31,8 +31,8 @@ if [ ! -d "$SRC_DIR/kernel" ]; then
     exit 1
 fi
 
-# KernelSU-Next legacy assumes strscpy_pad exists on >= 4.14.222, but this
-# 4.19 Android tree does not have it. Fall back to the strscpy + memset path.
+# KernelSU-Next legacy assumes strscpy_pad exists on >= 4.14.222. Keep the
+# fallback for kernels that do not provide it.
 COMPAT_H="$SRC_DIR/kernel/compat/kernel_compat.h"
 if [ -f "$COMPAT_H" ] && ! grep -q 'strscpy_pad' "$ROOT_DIR/include/linux/string.h" 2>/dev/null; then
     sed -i 's/#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 222)/#if 0 \/* strscpy_pad missing in this kernel *\//' "$COMPAT_H"
@@ -43,7 +43,7 @@ rm -rf "$DEST_LINK"
 ln -s "../$NAME/kernel" "$DEST_LINK"
 echo "[+] drivers/kernelsu -> ../$NAME/kernel"
 
-# Required KernelSU-Next options (already present in this tree).
+# Required KernelSU-Next options.
 grep -q '^CONFIG_KSU=y$' "$DEFCONFIG" || printf '\nCONFIG_KSU=y\n' >> "$DEFCONFIG"
 grep -q '^CONFIG_KSU_MANUAL_HOOK=y$' "$DEFCONFIG" || printf 'CONFIG_KSU_MANUAL_HOOK=y\n' >> "$DEFCONFIG"
 

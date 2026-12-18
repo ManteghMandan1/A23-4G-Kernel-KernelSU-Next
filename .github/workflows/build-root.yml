@@ -5,13 +5,20 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'fs/**'
+      - 'kernel/**'
+      - 'arch/**'
+      - 'drivers/**'
+      - 'build.py'
+      - 'build_kernel.sh'
 
 permissions:
   contents: write
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
       - name: Checkout
@@ -22,69 +29,85 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev cpio zip
+          sudo apt-get install -y --no-install-recommends \
+            bc bison build-essential ccache cpio flex \
+            libelf-dev libssl-dev python3 wget zstd zip xz-utils \
+            gcc-aarch64-linux-gnu gcc-arm-linux-gnueabi
 
-      - name: Prepare prebuilt clang compatibility
+      - name: Cache Neutron Clang 26052026
+        id: cache-clang
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/neutron-clang
+          key: neutron-clang-26052026
+
+      - name: Download & extract Neutron Clang 26052026
+        if: steps.cache-clang.outputs.cache-hit != 'true'
         run: |
-          if ldd toolchain/llvm-arm-toolchain-ship/10.0/bin/clang | grep -q 'not found'; then
-            TINFO=$(ldconfig -p | awk '/libtinfo\.so\.6/ {print $NF; exit}')
-            mkdir -p "$HOME/libcompat"
-            if [ -n "$TINFO" ]; then ln -sf "$TINFO" "$HOME/libcompat/libtinfo.so.5"; fi
-            echo "LD_LIBRARY_PATH=$HOME/libcompat" >> "$GITHUB_ENV"
-          fi
+          mkdir -p neutron-clang
+          wget -q https://github.com/Neutron-Toolchains/clang-build-catalogue/releases/download/26052026/neutron-clang-26052026.tar.zst
+          tar --zstd -xf neutron-clang-26052026.tar.zst -C neutron-clang
+          rm -f neutron-clang-26052026.tar.zst
 
-      - name: Fetch KernelSU-Next driver
+      - name: Clone AnyKernel3
+        run: git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git AnyKernel3
+
+      - name: Fetch KernelSU-Next legacy driver
         run: bash scripts/root/setup_ksun.sh
 
-      - name: Build kernel
+      - name: Build kernel (root / KernelSU-Next)
         run: |
           set -o pipefail
-          bash build_kernel.sh 2>&1 | tee build.log
+          python3 build.py --root \
+            --clang-dir "${{ github.workspace }}/neutron-clang" \
+            --pack-boot \
+            --pack-dtbo \
+            --ak3 \
+            --clean 2>&1 | tee build.log
 
-      - name: Package flashable zip (AnyKernel3)
+      - name: Create checksums
         if: success()
         run: |
-          git clone --depth 1 https://github.com/osm0sis/AnyKernel3.git ak3
-          rm -rf ak3/.git
-          cp arch/arm64/boot/Image ak3/Image
-          rm -f ak3/Image.gz ak3/zImage
-          echo 'IyMjIEFueUtlcm5lbDMgUmFtZGlzayBNb2QgU2NyaXB0CiMjIEdhbGF4eSBBMjMgNEcgKFNNLUEyMzVGKSAtIGtlcm5lbCA0LjE5LjE1NyB3aXRoIEtlcm5lbFNVLU5leHQKCnByb3BlcnRpZXMoKSB7ICcKa2VybmVsLnN0cmluZz1LZXJuZWwgNC4xOS4xNTcgKyBLZXJuZWxTVS1OZXh0IChsZWdhY3kpIGZvciBHYWxheHkgQTIzIDRHCmRvLmRldmljZWNoZWNrPTEKZG8ubW9kdWxlcz0wCmRvLnN5c3RlbWxlc3M9MQpkby5jbGVhbnVwPTEKZG8uY2xlYW51cG9uYWJvcnQ9MApkZXZpY2UubmFtZTE9YTIzCmRldmljZS5uYW1lMj1hMjNuc3h4CmRldmljZS5uYW1lMz0KZGV2aWNlLm5hbWU0PQpkZXZpY2UubmFtZTU9CnN1cHBvcnRlZC52ZXJzaW9ucz0Kc3VwcG9ydGVkLnBhdGNobGV2ZWxzPQpzdXBwb3J0ZWQudmVuZG9ycGF0Y2hsZXZlbHM9Cic7IH0gIyBlbmQgcHJvcGVydGllcwoKYm9vdF9hdHRyaWJ1dGVzKCkgewpzZXRfcGVybV9yZWN1cnNpdmUgMCAwIDc1NSA2NDQgJFJBTURJU0svKjsKc2V0X3Blcm1fcmVjdXJzaXZlIDAgMCA3NTAgNzUwICRSQU1ESVNLL2luaXQqICRSQU1ESVNLL3NiaW47Cn0gIyBlbmQgYXR0cmlidXRlcwoKQkxPQ0s9Ym9vdDsKSVNfU0xPVF9ERVZJQ0U9MDsKUkFNRElTS19DT01QUkVTU0lPTj1hdXRvOwpQQVRDSF9WQk1FVEFfRkxBRz1hdXRvOwoKLiB0b29scy9hazMtY29yZS5zaDsKCmR1bXBfYm9vdDsKd3JpdGVfYm9vdDsK' | base64 -d > ak3/anykernel.sh
-          (cd ak3 && zip -r9 ../KernelSU-Next-A23-4G-4.19.157.zip . -x ".*" -x "README.md")
-          ls -l KernelSU-Next-A23-4G-4.19.157.zip
+          cd dist
+          sha256sum KernelSU-Next-A23-4G-4.19.325.zip boot.img dtbo.img > SHA256SUMS.txt
+          cat SHA256SUMS.txt
 
-      - name: Upload kernel image
+      - name: Upload artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Image-ksun
+          name: KernelSU-Next-A23-4G-4.19.325
           if-no-files-found: error
           path: |
-            arch/arm64/boot/Image
-            out/System.map
-            out/.config
-
-      - name: Upload flashable zip
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: AnyKernel3-KernelSU-Next-A23-4G
-          if-no-files-found: error
-          path: KernelSU-Next-A23-4G-4.19.157.zip
+            dist/KernelSU-Next-A23-4G-4.19.325.zip
+            dist/boot.img
+            dist/dtbo.img
+            dist/SHA256SUMS.txt
+            build.log
 
       - name: Publish release
         if: success()
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ksun-a23-4.19.157
-          name: Kernel 4.19.157 + KernelSU-Next legacy (A23 4G)
+          tag_name: ksun-a23-4.19.325
+          name: Kernel 4.19.325 + KernelSU-Next legacy (A23 4G)
           body: |
-            Kernel 4.19.157-physwizz for Galaxy A23 4G (SM-A235F, a23 / a23nsxx)
-            with KernelSU-Next legacy (manual hooks, driver UAPI 5, compatible with KernelSU-Next Manager v3.4.2).
+            Kernel 4.19.325 for Galaxy A23 4G (SM-A235F/M/N, a23 / a23nsxx / a23n / a23ub / a23xq)
+            based on the blxyzY/android_kernel_samsung_sm6225 source, with KernelSU-Next legacy
+            (manual hooks, driver UAPI 5, compatible with KernelSU-Next Manager v3.4.2).
 
-            Works on One UI 6 (Android 14) only.
+            Supports Android 12, 13, 14, 15, 16 and 17.
 
-            Flash KernelSU-Next-A23-4G-4.19.157.zip in TWRP (boot partition).
+            Files:
+            - KernelSU-Next-A23-4G-4.19.325.zip - AnyKernel3 flashable zip for TWRP (boot partition, keeps existing ramdisk)
+            - boot.img - standalone boot image (optional, for flashing via TWRP Install Image)
+            - dtbo.img - patched DTBO image (optional, only if you want the charging/thermal DTBO changes)
+            - SHA256SUMS.txt - checksums
+
             Install KernelSU-Next Manager v3.4.2 separately.
             See README.md for backup, flash and rollback steps.
           files: |
-            KernelSU-Next-A23-4G-4.19.157.zip
+            dist/KernelSU-Next-A23-4G-4.19.325.zip
+            dist/boot.img
+            dist/dtbo.img
+            dist/SHA256SUMS.txt

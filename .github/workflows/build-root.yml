@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - root-ksun
+      - main
 
 permissions:
   contents: write
@@ -40,20 +40,6 @@ jobs:
         run: |
           set -o pipefail
           bash build_kernel.sh 2>&1 | tee build.log
-
-      - name: Publish failure log
-        if: failure()
-        run: |
-          tail -c 60000 build.log > /tmp/build-fail.log 2>/dev/null || true
-          git config user.name "github-actions"
-          git config user.email "actions@users.noreply.github.com"
-          git fetch origin ci-logs
-          git checkout -qf -B ci-logs FETCH_HEAD
-          mkdir -p ci-logs
-          cp /tmp/build-fail.log ci-logs/build-ksun.log
-          git add ci-logs/build-ksun.log
-          git commit -q -m "ci: save failure log" || true
-          git push -q origin ci-logs
 
       - name: Package flashable zip (AnyKernel3)
         if: success()

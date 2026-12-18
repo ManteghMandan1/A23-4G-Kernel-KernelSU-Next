@@ -22,21 +22,20 @@ static DEFINE_SPINLOCK(tz_lock);
 static DEFINE_SPINLOCK(sample_lock);
 static DEFINE_SPINLOCK(suspend_lock);
 /*
- * FLOOR is 5msec to capture up to 3 re-draws
- * per frame for 60fps content.
+ * FLOOR is 4msec to capture 90Hz/UI re-draws smoothly while letting
+ * light UI/video drop quickly to idle clocks for battery life.
  */
-#define FLOOR		        5000
+#define FLOOR		        4000
 /*
- * MIN_BUSY is 1 msec for the sample to be sent
+ * MIN_BUSY is 0.75 msec to avoid false ramp-ups on tiny background draws
  */
-#define MIN_BUSY		1000
+#define MIN_BUSY		750
 #define MAX_TZ_VERSION		0
 
 /*
- * CEILING is 50msec, larger than any standard
- * frame length, but less than the idle timer.
+ * CEILING is 38msec, balancing responsive ramp-up and idle power savings.
  */
-#define CEILING			50000
+#define CEILING			38000
 #define TZ_RESET_ID		0x3
 #define TZ_UPDATE_ID		0x4
 #define TZ_INIT_ID		0x6

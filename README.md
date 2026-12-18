@@ -79,7 +79,7 @@ Optional: to flash the standalone images instead, use **Install** > **Install Im
    adb install -r KernelSU_Next_v3.4.2_33355-release.apk
    ```
 
-4. The home screen should show **Working** with the kernel version `4.19.325-KernelSU-Next` and manual hooks. Driver UAPI is 5, the same as Manager v3.4.2 (33355-5), so no version warning should appear.
+4. The home screen should show **Working** with the kernel version `4.19.325-cip137-st21-KernelSU-Next` and manual hooks. Driver UAPI is 5, the same as Manager v3.4.2 (33355-5), so no version warning should appear.
 
 Use the non-spoofed APK (`KernelSU_Next_v3.4.2_33355-release.apk`). The `-spoofed` variant is only for hiding the package name.
 
@@ -140,6 +140,7 @@ python3 build.py --root --pack-boot --pack-dtbo --ak3 --clean
 - Kernel source replaced with [blxyzY/android_kernel_samsung_sm6225](https://github.com/blxyzY/android_kernel_samsung_sm6225) `master` (Linux 4.19.325), which boots Android 12 to 17.
 - ReSukiSU/SUSFS driver removed. `drivers/kernelsu` now points to **KernelSU-Next legacy** (manual hook mode, pinned to commit `465490a2`, UAPI 5, compatible with Manager v3.4.2).
 - Manual hook call sites added for KernelSU-Next in `fs/exec.c`, `fs/open.c`, `fs/stat.c`, `fs/read_write.c`, `kernel/reboot.c` and `drivers/input/input.c`.
+- `path_umount` backport added to `fs/namespace.c` and `fs/internal.h` for KernelSU-Next.
 - `CONFIG_KSU=y` and `CONFIG_KSU_MANUAL_HOOK=y` in `arch/arm64/configs/a23_eur_open_defconfig`; SUSFS options removed from the root config fragment.
 - `scripts/root/setup_ksun.sh` fetches the KernelSU-Next driver at build time and applies a small compatibility fallback when `strscpy_pad` is missing.
 - The performance, battery and charging changes of the source kernel are unchanged.
